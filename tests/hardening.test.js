@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");
 const os = require("node:os");
 const path = require("node:path");
-const { createApp } = require("../src/app");
+const { createApp } = require("../src/appFactory");
 
 const REVIEWER_CODE = "STAGE6-REVIEW-KEY";
 
@@ -296,4 +296,26 @@ test("Cloud Run deployment preparation files exist and are properly configured",
   assert.match(readme, /Google Cloud Run/i);
   assert.match(readme, /REVIEWER_CODE/);
   assert.match(serverCode, /SIGTERM/);
+});
+
+test("resolveDataDir uses OS temp directory when running on Vercel", () => {
+  const { resolveDataDir } = require("../src/services/storageService");
+  const prevVercel = process.env.VERCEL;
+  const prevLocalDir = process.env.LOCAL_DATA_DIR;
+  delete process.env.LOCAL_DATA_DIR;
+  process.env.VERCEL = "1";
+
+  try {
+    const resolved = resolveDataDir();
+    assert.equal(resolved, path.join(os.tmpdir(), "findit-local-data"));
+  } finally {
+    if (prevVercel === undefined) {
+      delete process.env.VERCEL;
+    } else {
+      process.env.VERCEL = prevVercel;
+    }
+    if (prevLocalDir !== undefined) {
+      process.env.LOCAL_DATA_DIR = prevLocalDir;
+    }
+  }
 });

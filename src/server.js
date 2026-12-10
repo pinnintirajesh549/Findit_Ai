@@ -1,5 +1,5 @@
 const env = require("./config/env");
-const { createApp } = require("./app");
+const { createApp } = require("./appFactory");
 
 const app = createApp();
 
