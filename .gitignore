@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Environment variables and secrets (NEVER commit these!)
+.env
+.env.local
+.env.*.local
+*-service-account*.json
+serviceAccountKey.json
+
+# Local development storage (created in Stage 2+)
+local-data/
+uploads/
+
+# Logs and OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FindIt AI – Intelligent Lost &amp; Found Detective</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a class="brand" href="/">
+          <span class="brand-badge" aria-hidden="true">F</span>
+          <span>FindIt AI</span>
+        </a>
+
+        <button
+          class="nav-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="primary-nav"
+          data-nav-toggle
+        >
+          Menu
+        </button>
+
+        <nav aria-label="Primary navigation">
+          <ul class="nav-links" id="primary-nav" data-nav-links>
+            <li><a href="/" aria-current="page">Home</a></li>
+            <li><a href="/report.html?type=lost">Report Lost</a></li>
+            <li><a href="/report.html?type=found">Report Found</a></li>
+            <li><a href="/dashboard.html">Dashboard</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <section class="hero">
+        <div class="container hero-grid">
+          <div>
+            <span class="eyebrow">Intelligent Lost &amp; Found Detective</span>
+            <h1>Reuniting Lost Items With Their Rightful Owners</h1>
+            <p class="hero-subtitle">
+              Report a lost or found item in seconds, discover likely matches with
+              transparent reasoning, verify ownership privately, and coordinate
+              safe recovery.
+            </p>
+
+            <div class="cta-group">
+              <a class="btn btn-primary" href="/report.html?type=lost">
+                Report Lost Item
+              </a>
+              <a class="btn btn-accent" href="/report.html?type=found">
+                Report Found Item
+              </a>
+              <a class="btn btn-outline" href="/dashboard.html">
+                Browse Dashboard
+              </a>
+            </div>
+          </div>
+
+          <aside class="status-card" aria-label="System status">
+            <h2>System Status</h2>
+            <div
+              id="health-pill"
+              class="status-pill"
+              role="status"
+              aria-live="polite"
+            >
+              Checking server...
+            </div>
+            <ul class="status-list" id="health-details">
+              <li>
+                <span class="status-label">Environment Mode</span>
+                <span class="status-value" id="status-mode">Loading...</span>
+              </li>
+              <li>
+                <span class="status-label">Database</span>
+                <span class="status-value" id="status-db">Loading...</span>
+              </li>
+              <li>
+                <span class="status-label">Image Storage</span>
+                <span class="status-value" id="status-storage">Loading...</span>
+              </li>
+              <li>
+                <span class="status-label">Matching Engine</span>
+                <span class="status-value" id="status-ai">Loading...</span>
+              </li>
+            </ul>
+          </aside>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="how-it-works-heading">
+        <div class="container">
+          <div class="section-header">
+            <h2 id="how-it-works-heading">How FindIt AI Works</h2>
+            <p>
+              Four simple steps designed to protect privacy while helping people
+              recover their belongings.
+            </p>
+          </div>
+
+          <div class="steps-grid">
+            <article class="card">
+              <span class="step-number">1</span>
+              <h3>Report an Item</h3>
+              <p>
+                Submit the item name, description, photo, date, and approximate
+                area—whether you lost something or found it.
+              </p>
+            </article>
+
+            <article class="card">
+              <span class="step-number">2</span>
+              <h3>Smart Matching</h3>
+              <p>
+                Compare descriptions, categories, dates, and locations to spot
+                possible matches and explain why two items may belong together.
+              </p>
+            </article>
+
+            <article class="card">
+              <span class="step-number">3</span>
+              <h3>Verify Ownership</h3>
+              <p>
+                Answer targeted verification questions before any contact is
+                shared, keeping private clues and exact found spots protected.
+              </p>
+            </article>
+
+            <article class="card">
+              <span class="step-number">4</span>
+              <h3>Coordinate Recovery</h3>
+              <p>
+                Track clear status updates from report to verification to safe
+                handoff so everyone knows what happens next.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="safety-heading">
+        <div class="container">
+          <div class="section-header">
+            <h2 id="safety-heading">Built With Privacy &amp; Honesty First</h2>
+            <p>
+              Designed for real-world safety so finders and owners stay
+              protected.
+            </p>
+          </div>
+
+          <div class="trust-grid">
+            <article class="card">
+              <h3>Hidden Private Clues</h3>
+              <p>
+                Unique marks, serial numbers, and verification secrets are stored
+                separately and never shown on public listings.
+              </p>
+            </article>
+
+            <article class="card">
+              <h3>Approximate Locations Only</h3>
+              <p>
+                Public dashboards only show a general area—never the exact spot
+                where a found item was picked up.
+              </p>
+            </article>
+
+            <article class="card">
+              <h3>Transparent Mode &amp; Fallback</h3>
+              <p>
+                Works locally with rule-based matching today, and seamlessly
+                upgrades to Firebase and Google Gemini when configured.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>FindIt AI – Intelligent Lost &amp; Found Detective</span>
+        <span>Stage 1: Local Server &amp; Home Page</span>
+      </div>
+    </footer>
+
+    <script src="/js/nav.js"></script>
+    <script src="/js/home.js"></script>
+  </body>
+</html>

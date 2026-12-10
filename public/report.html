@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Report an Item – FindIt AI</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a class="brand" href="/">
+          <span class="brand-badge" aria-hidden="true">F</span>
+          <span>FindIt AI</span>
+        </a>
+
+        <button
+          class="nav-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="primary-nav"
+          data-nav-toggle
+        >
+          Menu
+        </button>
+
+        <nav aria-label="Primary navigation">
+          <ul class="nav-links" id="primary-nav" data-nav-links>
+            <li><a href="/">Home</a></li>
+            <li><a href="/report.html?type=lost" data-nav-lost>Report Lost</a></li>
+            <li><a href="/report.html?type=found" data-nav-found>Report Found</a></li>
+            <li><a href="/dashboard.html">Dashboard</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" class="container">
+      <section class="page-header">
+        <span class="eyebrow">Step 1 of Recovery</span>
+        <h1>Report a Lost or Found Item</h1>
+        <p>
+          Share clear public details to help spot potential matches. Keep hidden
+          identifying clues and exact found spots in the private section below.
+        </p>
+      </section>
+
+      <div class="form-shell">
+        <div
+          id="form-alert"
+          class="alert alert-error"
+          role="alert"
+          aria-live="assertive"
+          hidden
+        ></div>
+
+        <form id="report-form" class="report-form" novalidate>
+          <!-- Report Type -->
+          <section class="form-card" aria-labelledby="type-heading">
+            <h2 id="type-heading">1. What happened?</h2>
+            <p class="form-card-subtitle">
+              Choose whether you lost this item or found someone else's item.
+            </p>
+
+            <div class="type-selector" role="radiogroup" aria-labelledby="type-heading">
+              <div class="type-option">
+                <input
+                  type="radio"
+                  id="type-lost"
+                  name="reportType"
+                  value="lost"
+                  checked
+                />
+                <label for="type-lost">
+                  <strong>I Lost an Item</strong>
+                  <span>Create a lost report so finders can match with you.</span>
+                </label>
+              </div>
+
+              <div class="type-option type-option--found">
+                <input
+                  type="radio"
+                  id="type-found"
+                  name="reportType"
+                  value="found"
+                />
+                <label for="type-found">
+                  <strong>I Found an Item</strong>
+                  <span>Report an item you found so the owner can verify it.</span>
+                </label>
+              </div>
+            </div>
+            <div class="field-error" id="error-reportType"></div>
+          </section>
+
+          <!-- Public Item Details -->
+          <section class="form-card" aria-labelledby="public-details-heading">
+            <h2 id="public-details-heading">2. Public Item Details</h2>
+            <p class="form-card-subtitle">
+              These details will be visible on the item dashboard to help match
+              lost and found reports.
+            </p>
+
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="itemName">
+                  Item Name <span class="required-mark" aria-hidden="true">*</span>
+                </label>
+                <input
+                  class="form-control"
+                  id="itemName"
+                  name="itemName"
+                  type="text"
+                  required
+                  minlength="2"
+                  maxlength="100"
+                  placeholder="e.g., Black Leather Wallet"
+                />
+                <div class="field-error" id="error-itemName"></div>
+              </div>
+
+              <div class="form-field">
+                <label for="category">
+                  Category <span class="required-mark" aria-hidden="true">*</span>
+                </label>
+                <select class="form-control" id="category" name="category" required>
+                  <option value="">Select a category...</option>
+                  <option value="electronics">Electronics</option>
+                  <option value="wallet-keys">Wallets &amp; Keys</option>
+                  <option value="bags">Bags &amp; Backpacks</option>
+                  <option value="documents-ids">Documents &amp; IDs</option>
+                  <option value="clothing">Clothing</option>
+                  <option value="accessories">Watches, Glasses &amp; Accessories</option>
+                  <option value="other">Other</option>
+                </select>
+                <div class="field-error" id="error-category"></div>
+              </div>
+
+              <div class="form-field">
+                <label for="date">
+                  Date <span class="required-mark" aria-hidden="true">*</span>
+                </label>
+                <input
+                  class="form-control"
+                  id="date"
+                  name="date"
+                  type="date"
+                  required
+                />
+                <span class="field-hint">Date the item was lost or found.</span>
+                <div class="field-error" id="error-date"></div>
+              </div>
+
+              <div class="form-field">
+                <label for="approximateLocation">
+                  Approximate Location
+                  <span class="required-mark" aria-hidden="true">*</span>
+                </label>
+                <input
+                  class="form-control"
+                  id="approximateLocation"
+                  name="approximateLocation"
+                  type="text"
+                  required
+                  minlength="3"
+                  maxlength="150"
+                  placeholder="e.g., Central Library 2nd Floor"
+                />
+                <span class="field-hint">
+                  General area only—avoid exact spots for found items.
+                </span>
+                <div class="field-error" id="error-approximateLocation"></div>
+              </div>
+
+              <div class="form-field form-field--full">
+                <label for="description">
+                  Description <span class="required-mark" aria-hidden="true">*</span>
+                </label>
+                <textarea
+                  class="form-control"
+                  id="description"
+                  name="description"
+                  required
+                  minlength="10"
+                  maxlength="1000"
+                  placeholder="Describe color, brand, size, and general appearance. Keep secret marks or serial numbers in the Private section below."
+                ></textarea>
+                <div class="field-error" id="error-description"></div>
+              </div>
+
+              <div class="form-field form-field--full">
+                <label for="image">Item Image (Optional)</label>
+                <div class="upload-box">
+                  <input
+                    id="image"
+                    name="image"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+                  />
+                  <div class="field-hint">
+                    Accepted formats: JPEG, PNG, or WebP. Maximum size: 5 MB.
+                  </div>
+                  <div class="field-error" id="error-image"></div>
+
+                  <div class="upload-preview" id="image-preview" hidden>
+                    <img id="preview-img" src="" alt="Selected item preview" />
+                    <div class="upload-preview-meta">
+                      <strong id="preview-name"></strong>
+                      <p id="preview-size"></p>
+                      <button
+                        type="button"
+                        class="btn btn-outline"
+                        id="remove-image-btn"
+                      >
+                        Remove Image
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Private Verification Details -->
+          <section
+            class="form-card privacy-card"
+            aria-labelledby="private-details-heading"
+          >
+            <span class="privacy-badge">Private &amp; Never Shown Publicly</span>
+            <h2 id="private-details-heading">3. Ownership &amp; Safety Details (Optional)</h2>
+            <p class="form-card-subtitle">
+              This information stays on the server and is hidden from public
+              listings so it can protect ownership verification later.
+            </p>
+
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="exactLocation">Exact Location</label>
+                <input
+                  class="form-control"
+                  id="exactLocation"
+                  name="exactLocation"
+                  type="text"
+                  maxlength="200"
+                  placeholder="e.g., Under bench #3 by the east bike rack"
+                />
+                <div class="field-error" id="error-exactLocation"></div>
+              </div>
+
+              <div class="form-field">
+                <label for="reporterName">Your Name</label>
+                <input
+                  class="form-control"
+                  id="reporterName"
+                  name="reporterName"
+                  type="text"
+                  maxlength="80"
+                  placeholder="Optional"
+                />
+                <div class="field-error" id="error-reporterName"></div>
+              </div>
+
+              <div class="form-field form-field--full">
+                <label for="privateDetails">Hidden Identifying Clues</label>
+                <textarea
+                  class="form-control"
+                  id="privateDetails"
+                  name="privateDetails"
+                  maxlength="500"
+                  placeholder="e.g., Lock screen photo, engraving text, cards inside wallet, or unique sticker"
+                ></textarea>
+                <div class="field-error" id="error-privateDetails"></div>
+              </div>
+
+              <div class="form-field form-field--full">
+                <label for="reporterContact">Private Contact Info</label>
+                <input
+                  class="form-control"
+                  id="reporterContact"
+                  name="reporterContact"
+                  type="text"
+                  maxlength="120"
+                  placeholder="Email or phone used only after ownership verification"
+                />
+                <div class="field-error" id="error-reporterContact"></div>
+              </div>
+            </div>
+          </section>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="submit-btn">
+              Submit Item Report
+            </button>
+            <a href="/" class="btn btn-outline">Cancel</a>
+          </div>
+        </form>
+
+        <!-- Confirmation Card shown after successful submit -->
+        <section
+          id="report-success"
+          class="summary-card"
+          aria-live="polite"
+          hidden
+        >
+          <div class="alert alert-success">
+            Report saved locally! Your public listing is ready.
+          </div>
+
+          <h2 id="summary-title">Item Summary</h2>
+          <img
+            id="summary-image"
+            class="summary-image"
+            src=""
+            alt="Uploaded item"
+            hidden
+          />
+
+          <dl class="summary-details">
+            <div class="summary-row">
+              <dt>Report ID</dt>
+              <dd id="summary-id"></dd>
+            </div>
+            <div class="summary-row">
+              <dt>Type</dt>
+              <dd id="summary-type"></dd>
+            </div>
+            <div class="summary-row">
+              <dt>Item Name</dt>
+              <dd id="summary-name"></dd>
+            </div>
+            <div class="summary-row">
+              <dt>Category</dt>
+              <dd id="summary-category"></dd>
+            </div>
+            <div class="summary-row">
+              <dt>Date</dt>
+              <dd id="summary-date"></dd>
+            </div>
+            <div class="summary-row">
+              <dt>Approximate Location</dt>
+              <dd id="summary-location"></dd>
+            </div>
+            <div class="summary-row">
+              <dt>Status</dt>
+              <dd id="summary-status"></dd>
+            </div>
+            <div class="summary-row">
+              <dt>Private Clues Stored</dt>
+              <dd id="summary-private"></dd>
+            </div>
+          </dl>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-primary" id="report-another-btn">
+              Report Another Item
+            </button>
+            <a href="/" class="btn btn-outline">Back to Home</a>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>FindIt AI – Intelligent Lost &amp; Found Detective</span>
+        <span>Stage 2: Report Item &amp; Local Storage</span>
+      </div>
+    </footer>
+
+    <script src="/js/nav.js"></script>
+    <script src="/js/api.js"></script>
+    <script src="/js/report.js"></script>
+  </body>
+</html>

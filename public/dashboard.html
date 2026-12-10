@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Item Dashboard – FindIt AI</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+    <link rel="stylesheet" href="/css/dashboard.css" />
+    <link rel="stylesheet" href="/css/matches.css" />
+    <link rel="stylesheet" href="/css/claims.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a class="brand" href="/">
+          <span class="brand-badge" aria-hidden="true">F</span>
+          <span>FindIt AI</span>
+        </a>
+
+        <button
+          class="nav-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="primary-nav"
+          data-nav-toggle
+        >
+          Menu
+        </button>
+
+        <nav aria-label="Primary navigation">
+          <ul class="nav-links" id="primary-nav" data-nav-links>
+            <li><a href="/">Home</a></li>
+            <li><a href="/report.html?type=lost">Report Lost</a></li>
+            <li><a href="/report.html?type=found">Report Found</a></li>
+            <li><a href="/dashboard.html" aria-current="page">Dashboard</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" class="container">
+      <section class="page-header dashboard-header-row">
+        <div>
+          <span class="eyebrow">Public Item Board</span>
+          <h1>Lost &amp; Found Dashboard</h1>
+          <p>
+            Browse reported items, search by name, and filter by Lost, Found, or
+            category. Private ownership clues and exact locations stay hidden.
+          </p>
+        </div>
+
+        <div class="dashboard-quick-actions">
+          <a class="btn btn-primary" href="/report.html?type=lost">
+            Report Lost Item
+          </a>
+          <a class="btn btn-accent" href="/report.html?type=found">
+            Report Found Item
+          </a>
+        </div>
+      </section>
+
+      <!-- Dashboard Statistics -->
+      <section class="stats-grid" aria-label="Dashboard statistics">
+        <div class="stat-card stat-card--total">
+          <span class="stat-label">Total Reported Items</span>
+          <span class="stat-value" id="stat-total">0</span>
+        </div>
+        <div class="stat-card stat-card--lost">
+          <span class="stat-label">Total Lost Items</span>
+          <span class="stat-value" id="stat-lost">0</span>
+        </div>
+        <div class="stat-card stat-card--found">
+          <span class="stat-label">Total Found Items</span>
+          <span class="stat-value" id="stat-found">0</span>
+        </div>
+      </section>
+
+      <!-- Search and Filters -->
+      <section class="toolbar-card" aria-label="Search and filter items">
+        <div class="toolbar-controls">
+          <div class="toolbar-field">
+            <label for="search-input">Search by Item Name</label>
+            <input
+              id="search-input"
+              class="form-control"
+              type="search"
+              placeholder="e.g., Backpack, Wallet, Keys..."
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="toolbar-field">
+            <label id="type-filter-label">Item Type</label>
+            <div
+              class="filter-pills"
+              role="group"
+              aria-labelledby="type-filter-label"
+            >
+              <button
+                type="button"
+                class="filter-pill"
+                data-type-filter="all"
+                aria-pressed="true"
+              >
+                All
+              </button>
+              <button
+                type="button"
+                class="filter-pill"
+                data-type-filter="lost"
+                aria-pressed="false"
+              >
+                Lost
+              </button>
+              <button
+                type="button"
+                class="filter-pill"
+                data-type-filter="found"
+                aria-pressed="false"
+              >
+                Found
+              </button>
+            </div>
+          </div>
+
+          <div class="toolbar-field">
+            <label for="category-filter">Category</label>
+            <select id="category-filter" class="form-control">
+              <option value="all">All Categories</option>
+              <option value="electronics">Electronics</option>
+              <option value="wallet-keys">Wallets &amp; Keys</option>
+              <option value="bags">Bags &amp; Backpacks</option>
+              <option value="documents-ids">Documents &amp; IDs</option>
+              <option value="clothing">Clothing</option>
+              <option value="accessories">Watches, Glasses &amp; Accessories</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="toolbar-meta">
+          <span id="results-count" aria-live="polite">Loading items...</span>
+          <button type="button" class="link-btn" id="reset-filters-btn" hidden>
+            Clear search &amp; filters
+          </button>
+        </div>
+      </section>
+
+      <!-- Loading State -->
+      <section
+        id="dashboard-loading"
+        class="skeleton-grid"
+        role="status"
+        aria-live="polite"
+        aria-label="Loading items"
+      >
+        <div class="skeleton-card">
+          <div class="skeleton-box skeleton-media"></div>
+          <div class="skeleton-box skeleton-line"></div>
+          <div class="skeleton-box skeleton-line skeleton-line--short"></div>
+        </div>
+        <div class="skeleton-card">
+          <div class="skeleton-box skeleton-media"></div>
+          <div class="skeleton-box skeleton-line"></div>
+          <div class="skeleton-box skeleton-line skeleton-line--short"></div>
+        </div>
+        <div class="skeleton-card">
+          <div class="skeleton-box skeleton-media"></div>
+          <div class="skeleton-box skeleton-line"></div>
+          <div class="skeleton-box skeleton-line skeleton-line--short"></div>
+        </div>
+      </section>
+
+      <!-- Error State -->
+      <section
+        id="dashboard-error"
+        class="state-panel"
+        role="alert"
+        hidden
+      >
+        <h2>Could Not Load Items</h2>
+        <p id="dashboard-error-message">
+          Something went wrong while fetching item reports.
+        </p>
+        <div class="state-actions">
+          <button type="button" class="btn btn-primary" id="retry-btn">
+            Try Again
+          </button>
+        </div>
+      </section>
+
+      <!-- Empty State -->
+      <section id="dashboard-empty" class="state-panel" hidden>
+        <h2 id="empty-title">No Items Reported Yet</h2>
+        <p id="empty-message">
+          Be the first to report a lost or found item so the community can start
+          spotting matches.
+        </p>
+        <div class="state-actions" id="empty-actions">
+          <a class="btn btn-primary" href="/report.html?type=lost">
+            Report Lost Item
+          </a>
+          <a class="btn btn-accent" href="/report.html?type=found">
+            Report Found Item
+          </a>
+        </div>
+      </section>
+
+      <!-- Items Grid -->
+      <section
+        id="items-grid"
+        class="items-grid"
+        aria-label="Reported items"
+        hidden
+      ></section>
+
+      <!-- Stage 4: Possible Matches Section -->
+      <section
+        id="possible-matches-section"
+        class="matches-section"
+        aria-labelledby="possible-matches-heading"
+      >
+        <div class="matches-header-card">
+          <div class="matches-header-text">
+            <span class="eyebrow">Smart Lost &amp; Found Comparison</span>
+            <h2 id="possible-matches-heading">Possible Matches</h2>
+            <p>
+              Compares Lost reports against Found reports using public details
+              only. Matches are suggestions only—human ownership verification
+              is always required.
+            </p>
+          </div>
+
+          <div class="matches-header-actions">
+            <span id="matches-engine-pill" class="engine-pill">
+              Checking matching engine...
+            </span>
+            <button
+              type="button"
+              class="btn btn-primary"
+              id="refresh-matches-btn"
+            >
+              Find Possible Matches
+            </button>
+          </div>
+        </div>
+
+        <p id="matches-notice" class="matches-notice" hidden></p>
+
+        <div
+          id="matches-loading"
+          class="state-panel"
+          role="status"
+          aria-live="polite"
+        >
+          <h2>Comparing Lost &amp; Found Reports...</h2>
+          <p>Looking for similarities in item names, categories, descriptions, dates, and approximate areas.</p>
+        </div>
+
+        <div id="matches-error" class="state-panel" role="alert" hidden>
+          <h2>Could Not Load Possible Matches</h2>
+          <p id="matches-error-message">
+            Something went wrong while checking matches.
+          </p>
+          <div class="state-actions">
+            <button type="button" class="btn btn-primary" id="matches-retry-btn">
+              Retry Matching
+            </button>
+          </div>
+        </div>
+
+        <div id="matches-empty" class="state-panel" hidden>
+          <h2>No Possible Matches Found Yet</h2>
+          <p id="matches-empty-message">
+            Add both Lost and Found item reports to discover potential matches.
+          </p>
+        </div>
+
+        <div
+          id="matches-list"
+          class="matches-list"
+          aria-label="Possible lost and found matches"
+          hidden
+        ></div>
+      </section>
+
+      <!-- Stage 5: Ownership Claims & Recovery Section -->
+      <section
+        id="claims-section"
+        class="claims-section"
+        aria-labelledby="claims-heading"
+      >
+        <div class="claims-header-card">
+          <div>
+            <span class="eyebrow">Verification &amp; Recovery</span>
+            <h2 id="claims-heading">Ownership Claims &amp; Recovery</h2>
+            <p>
+              Track claim statuses (Pending, Under Review, Approved, Rejected),
+              review ownership verification answers with authorization, and
+              confirm item recovery.
+            </p>
+          </div>
+
+          <div class="claims-controls">
+            <label for="claims-status-filter" class="sr-only">Filter claims by status</label>
+            <select id="claims-status-filter" class="form-control" aria-label="Filter claims by status">
+              <option value="all">All Statuses</option>
+              <option value="Pending">Pending</option>
+              <option value="Under Review">Under Review</option>
+              <option value="Approved">Approved</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+            <button
+              type="button"
+              class="btn btn-outline"
+              id="refresh-claims-btn"
+            >
+              Refresh Claims
+            </button>
+          </div>
+        </div>
+
+        <div
+          id="claims-loading"
+          class="state-panel"
+          role="status"
+          aria-live="polite"
+        >
+          <h2>Loading Ownership Claims...</h2>
+          <p>Checking recent verification and recovery requests.</p>
+        </div>
+
+        <div id="claims-error" class="state-panel" role="alert" hidden>
+          <h2>Could Not Load Claims</h2>
+          <p id="claims-error-message">
+            Something went wrong while fetching ownership claims.
+          </p>
+          <div class="state-actions">
+            <button type="button" class="btn btn-primary" id="claims-retry-btn">
+              Try Again
+            </button>
+          </div>
+        </div>
+
+        <div id="claims-empty" class="state-panel" hidden>
+          <h2>No Ownership Claims Yet</h2>
+          <p>
+            When a user clicks <strong>Claim This Item</strong> on a possible
+            match or found item, its verification status will appear here.
+          </p>
+        </div>
+
+        <div
+          id="claims-grid"
+          class="claims-grid"
+          aria-label="Ownership claims list"
+          hidden
+        ></div>
+      </section>
+    </main>
+
+    <!-- Public Item Details Modal -->
+    <div
+      id="item-modal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-item-title"
+      hidden
+    >
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <div>
+            <div class="item-badges" id="modal-badges"></div>
+            <h2 id="modal-item-title">Item Details</h2>
+          </div>
+          <button
+            type="button"
+            class="modal-close"
+            id="modal-close-btn"
+            aria-label="Close item details"
+          >
+            Close
+          </button>
+        </div>
+
+        <div id="modal-body">
+          <img id="modal-image" class="modal-image" src="" alt="" hidden />
+          <p id="modal-description" class="modal-description"></p>
+
+          <dl class="summary-details">
+            <div class="summary-row">
+              <dt>Report ID</dt>
+              <dd id="modal-id"></dd>
+            </div>
+            <div class="summary-row">
+              <dt>Category</dt>
+              <dd id="modal-category"></dd>
+            </div>
+            <div class="summary-row">
+              <dt>Date</dt>
+              <dd id="modal-date"></dd>
+            </div>
+            <div class="summary-row">
+              <dt>Approximate Location</dt>
+              <dd id="modal-location"></dd>
+            </div>
+            <div class="summary-row">
+              <dt>Report Status</dt>
+              <dd id="modal-status"></dd>
+            </div>
+          </dl>
+
+          <div id="modal-privacy-note" class="modal-privacy-note" hidden>
+            Private ownership clues and exact locations are protected on the
+            server and never displayed publicly.
+          </div>
+
+          <div class="modal-actions-row">
+            <button
+              type="button"
+              class="btn btn-accent"
+              id="modal-claim-btn"
+              hidden
+            >
+              Claim This Found Item
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stage 5: Submit Ownership Claim Modal -->
+    <div
+      id="claim-modal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="claim-modal-title"
+      hidden
+    >
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <div>
+            <span class="eyebrow">Ownership Verification</span>
+            <h2 id="claim-modal-title">Claim Item</h2>
+          </div>
+          <button
+            type="button"
+            class="modal-close"
+            id="claim-modal-close-btn"
+            aria-label="Close claim dialog"
+          >
+            Close
+          </button>
+        </div>
+
+        <p id="claim-modal-subtitle" class="form-card-subtitle"></p>
+
+        <div
+          id="claim-modal-alert"
+          class="alert alert-error"
+          role="alert"
+          hidden
+        ></div>
+
+        <div id="claim-questions-loading" class="state-panel" role="status" hidden>
+          <p>Loading private verification questions...</p>
+        </div>
+
+        <form id="claim-form" class="claim-form-stack" hidden novalidate>
+          <div class="form-field">
+            <label for="claimantName">Your Name *</label>
+            <input
+              id="claimantName"
+              name="claimantName"
+              class="form-control"
+              type="text"
+              required
+              minlength="2"
+              maxlength="80"
+              placeholder="e.g., Alex Morgan"
+            />
+          </div>
+
+          <div class="form-field">
+            <label for="claimantContact">Private Contact (Email or Phone) *</label>
+            <input
+              id="claimantContact"
+              name="claimantContact"
+              class="form-control"
+              type="text"
+              required
+              minlength="5"
+              maxlength="120"
+              placeholder="Kept private until a reviewer approves your claim"
+            />
+          </div>
+
+          <div id="claim-questions-container" class="claim-form-stack"></div>
+
+          <div class="modal-actions-row">
+            <button type="submit" class="btn btn-primary" id="claim-submit-btn">
+              Submit Ownership Claim
+            </button>
+          </div>
+        </form>
+
+        <div id="claim-success-box" class="claim-form-stack" hidden>
+          <div class="alert alert-success">
+            Ownership claim submitted! Status is now <strong>Pending</strong>
+            for human review.
+          </div>
+          <div class="code-highlight">
+            <span>Save your Claimant Confirmation Code (needed to confirm recovery once approved):</span>
+            <code id="claim-success-code"></code>
+          </div>
+          <div class="modal-actions-row">
+            <button
+              type="button"
+              class="btn btn-primary"
+              id="claim-success-done-btn"
+            >
+              Done
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stage 5: Authorized Reviewer Verification & Status Modal -->
+    <div
+      id="review-modal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="review-modal-title"
+      hidden
+    >
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <div>
+            <span class="eyebrow">Authorized Human Review</span>
+            <h2 id="review-modal-title">Review Claim</h2>
+          </div>
+          <button
+            type="button"
+            class="modal-close"
+            id="review-modal-close-btn"
+            aria-label="Close reviewer dialog"
+          >
+            Close
+          </button>
+        </div>
+
+        <div
+          id="review-modal-alert"
+          class="alert alert-error"
+          role="alert"
+          hidden
+        ></div>
+        <div
+          id="review-modal-success"
+          class="alert alert-success"
+          role="status"
+          hidden
+        ></div>
+
+        <form id="review-auth-form" class="claim-form-stack">
+          <div class="form-field">
+            <label for="review-code-input">Reviewer Authorization Code *</label>
+            <input
+              id="review-code-input"
+              class="form-control"
+              type="password"
+              required
+              placeholder="Enter authorized reviewer code"
+              autocomplete="off"
+            />
+            <span class="field-hint">
+              Only authorized reviewers can view private clues and approve or reject claims.
+            </span>
+          </div>
+          <div>
+            <button type="submit" class="btn btn-primary" id="review-load-btn">
+              Load Private Verification Details
+            </button>
+          </div>
+        </form>
+
+        <div id="review-packet-box" class="reviewer-packet" hidden>
+          <div id="review-clues-box" class="reviewer-box"></div>
+          <div id="review-answers-box" class="reviewer-box"></div>
+
+          <form id="review-status-form" class="claim-form-stack">
+            <div class="form-field">
+              <label for="review-status-select">Decision Status</label>
+              <select id="review-status-select" class="form-control">
+                <option value="Pending">Pending</option>
+                <option value="Under Review">Under Review</option>
+                <option value="Approved">Approved</option>
+                <option value="Rejected">Rejected</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="review-note-input">Public Reviewer Note (Optional)</label>
+              <input
+                id="review-note-input"
+                class="form-control"
+                type="text"
+                maxlength="300"
+                placeholder="e.g., Ownership clues matched; ready for handoff"
+              />
+            </div>
+            <div>
+              <button type="submit" class="btn btn-accent" id="review-save-btn">
+                Update Claim Status
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stage 5: Confirm Recovery Modal -->
+    <div
+      id="recover-modal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="recover-modal-title"
+      hidden
+    >
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <div>
+            <span class="eyebrow">Final Handoff</span>
+            <h2 id="recover-modal-title">Confirm Recovery</h2>
+          </div>
+          <button
+            type="button"
+            class="modal-close"
+            id="recover-modal-close-btn"
+            aria-label="Close recovery dialog"
+          >
+            Close
+          </button>
+        </div>
+
+        <p class="form-card-subtitle">
+          Confirm that the verified item has been returned to its owner. This
+          updates the item status to <strong>Recovered</strong>.
+        </p>
+
+        <div
+          id="recover-modal-alert"
+          class="alert alert-error"
+          role="alert"
+          hidden
+        ></div>
+
+        <form id="recover-form" class="claim-form-stack">
+          <div class="form-field">
+            <label for="recover-claimant-code">Claimant Confirmation Code</label>
+            <input
+              id="recover-claimant-code"
+              class="form-control"
+              type="text"
+              placeholder="e.g., CLM-1A2B3C4D"
+              autocomplete="off"
+            />
+          </div>
+          <div class="form-field">
+            <label for="recover-reviewer-code">Or Reviewer Authorization Code</label>
+            <input
+              id="recover-reviewer-code"
+              class="form-control"
+              type="password"
+              placeholder="Optional if claimant code is provided"
+              autocomplete="off"
+            />
+          </div>
+          <div class="modal-actions-row">
+            <button type="submit" class="btn btn-accent" id="recover-submit-btn">
+              Confirm Item Recovered
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>FindIt AI – Intelligent Lost &amp; Found Detective</span>
+        <span>Stage 3: Public Item Dashboard</span>
+      </div>
+    </footer>
+
+    <script src="/js/nav.js"></script>
+    <script src="/js/api.js"></script>
+    <script src="/js/dashboard.js"></script>
+    <script src="/js/matches.js"></script>
+    <script src="/js/claims.js"></script>
+  </body>
+</html>
